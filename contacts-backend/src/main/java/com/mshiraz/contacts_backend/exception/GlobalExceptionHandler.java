@@ -48,6 +48,12 @@ public class GlobalExceptionHandler {
 	}
 
 	/** Covers Spring's own web errors: unknown URL (404), wrong HTTP method (405), unsupported media type (415)... */
+	@ExceptionHandler(DuplicateResourceException.class)
+	public ResponseEntity<ApiError> handleDuplicate(DuplicateResourceException ex, HttpServletRequest request) {
+		log.warn("Duplicate resource on {}: {}", request.getRequestURI(), ex.getMessage());
+		return build(HttpStatus.CONFLICT, ex.getMessage(), request);
+	}
+
 	@ExceptionHandler({ ErrorResponseException.class, ServletException.class })
 	public ResponseEntity<ApiError> handleSpringWebError(Exception ex, HttpServletRequest request) {
 		HttpStatus status = HttpStatus.INTERNAL_SERVER_ERROR;
